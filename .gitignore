@@ -2,6 +2,7 @@
 site/.nuxt/
 site/.output/
 site/dist/
+site/dist
 site/node_modules/
 site/.env
 
