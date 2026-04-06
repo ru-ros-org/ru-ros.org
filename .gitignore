@@ -1,0 +1,17 @@
+# Nuxt
+site/.nuxt/
+site/.output/
+site/dist/
+site/node_modules/
+site/.env
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/settings.json
+
+# Logs
+*.log
+
+docs/*

@@ -1,0 +1,15 @@
+[Unit]
+Description=ROS 2 mirror synchronisation timer
+Documentation=https://ru-ros.org/mirror
+
+[Timer]
+# Sync at 00:00, 06:00, 12:00, 18:00 UTC every day.
+OnCalendar=*-*-* 00,06,12,18:00:00
+# Add a random delay up to 10 min to avoid thundering-herd against upstream.
+RandomizedDelaySec=10min
+# If the system was off during a scheduled run, catch up once online.
+Persistent=true
+Unit=ros2-mirror.service
+
+[Install]
+WantedBy=timers.target

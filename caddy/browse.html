@@ -1,0 +1,400 @@
+{{- $nonce := uuidv4 -}}
+{{- .RespHeader.Set "Content-Security-Policy" (printf "default-src 'none'; style-src 'nonce-%s'; script-src 'nonce-%s'; form-action 'self';" $nonce $nonce) -}}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{html .Name}} — mirror.ru-ros.org</title>
+  <style nonce="{{$nonce}}">
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #fafaf9;
+      --fg:      #1c1c1a;
+      --muted:   #6b6b67;
+      --border:  #e2e1dd;
+      --accent:  #1a56db;
+      --mono-bg: #f0efec;
+      --font:    system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono:    ui-monospace, 'SFMono-Regular', 'Fira Code', monospace;
+      --max:     960px;
+      --nav-h:   52px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      font-size: 1rem;
+      line-height: 1.65;
+      background: var(--bg);
+      color: var(--fg);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    a:hover { color: #1447c0; }
+
+    /* ── Nav ── */
+    .nav {
+      height: var(--nav-h);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav__inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav__home {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--fg);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    .nav__home:hover { color: var(--fg); }
+    .nav__links { display: flex; gap: 1.5rem; font-size: 0.9rem; }
+    .nav__links a { color: var(--muted); text-decoration: none; }
+    .nav__links a:hover { color: var(--fg); }
+
+    /* ── Main ── */
+    main {
+      flex: 1;
+      max-width: var(--max);
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem;
+    }
+
+    /* ── Breadcrumbs ── */
+    .breadcrumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.2rem;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .breadcrumbs a { color: var(--muted); text-decoration: none; }
+    .breadcrumbs a:hover { color: var(--fg); }
+    .breadcrumbs .sep { color: var(--border); }
+    .breadcrumbs .current { color: var(--fg); }
+
+    /* ── Meta bar ── */
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .meta__stats {
+      font-size: 0.875rem;
+      color: var(--muted);
+      display: flex;
+      gap: 1.25rem;
+    }
+    .meta__stats span { white-space: nowrap; }
+
+    /* Search */
+    .search-wrap { position: relative; }
+    .search-wrap svg {
+      position: absolute;
+      left: 0.6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    #filter {
+      font-family: var(--font);
+      font-size: 0.875rem;
+      padding: 0.35rem 0.75rem 0.35rem 2rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg);
+      color: var(--fg);
+      outline: none;
+      width: 220px;
+    }
+    #filter:focus { border-color: var(--accent); }
+
+    /* ── Table ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    thead th {
+      text-align: left;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: var(--nav-h);
+      white-space: nowrap;
+    }
+    thead th a { color: var(--muted); text-decoration: none; font-weight: 600; }
+    thead th a:hover { color: var(--fg); }
+
+    tbody tr { border-bottom: 1px solid var(--border); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover td { background: var(--mono-bg); }
+
+    td {
+      padding: 0.55rem 0.75rem;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    td.name-cell {
+      width: 100%;
+      white-space: normal;
+      word-break: break-all;
+    }
+    td.name-cell a {
+      color: var(--fg);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    td.name-cell a:hover { color: var(--accent); text-decoration: underline; }
+
+    td.size-cell {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: right;
+      min-width: 80px;
+    }
+    td.time-cell {
+      font-size: 0.8rem;
+      color: var(--muted);
+      min-width: 160px;
+    }
+    td.icon-cell {
+      width: 2rem;
+      color: var(--muted);
+      padding-right: 0;
+      line-height: 0;
+    }
+    td.icon-cell svg {
+      display: block;
+    }
+
+    .up-row td { color: var(--muted); font-size: 0.875rem; }
+    .up-row td a { color: var(--muted); text-decoration: none; }
+    .up-row td a:hover { color: var(--fg); }
+
+    /* Limit notice */
+    .limit-notice {
+      margin-top: 1rem;
+      font-size: 0.825rem;
+      color: var(--muted);
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--mono-bg);
+    }
+
+    /* ── Footer ── */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 0;
+    }
+    .footer__inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.875rem;
+    }
+    .footer__inner span { color: var(--muted); }
+    .footer__links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+    .footer__links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+    .footer__links a:hover { color: var(--fg); }
+
+    @media (max-width: 600px) {
+      #filter { width: 140px; }
+      td.time-cell { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav__inner">
+    <a href="https://ru-ros.org" class="nav__home">ru-ros.org</a>
+    <nav class="nav__links">
+      <a href="https://ru-ros.org/install">Установка</a>
+      <a href="https://ru-ros.org/mirror">Зеркало</a>
+      <a href="https://t.me/rosrussia" target="_blank" rel="noopener">Telegram</a>
+      <a href="https://max.ru/join/tQMuZCaeTv4zkxwZZrJ-m55DajZW2knW2lSLBpao8g4" target="_blank" rel="noopener">MAX</a>
+    </nav>
+  </div>
+</nav>
+
+<main>
+  <nav class="breadcrumbs" aria-label="breadcrumb">
+    {{- range $i, $crumb := .Breadcrumbs}}
+    {{- if ne $i 0}}<span class="sep">/</span>{{end}}
+    {{- if eq $i (sub (len $.Breadcrumbs) 1)}}
+    <span class="current">{{html $crumb.Text}}</span>
+    {{- else}}
+    <a href="{{html $crumb.Link}}">{{html $crumb.Text}}</a>
+    {{- end}}
+    {{- end}}
+  </nav>
+
+  <div class="meta">
+    <div class="meta__stats">
+      <span>{{.NumDirs}} {{if eq 1 .NumDirs}}папка{{else if and (ge .NumDirs 2) (le .NumDirs 4)}}папки{{else}}папок{{end}}</span>
+      <span>{{.NumFiles}} {{if eq 1 .NumFiles}}файл{{else if and (ge .NumFiles 2) (le .NumFiles 4)}}файла{{else}}файлов{{end}}</span>
+      {{if gt .NumFiles 0}}<span>{{.HumanTotalFileSize}}</span>{{end}}
+    </div>
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input id="filter" type="search" placeholder="Поиск…" autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th class="icon-cell"></th>
+        <th>
+          {{- if and (eq .Sort "name") (ne .Order "desc")}}
+          <a href="?sort=name&order=desc">Имя ↑</a>
+          {{- else if and (eq .Sort "name") (ne .Order "asc")}}
+          <a href="?sort=name&order=asc">Имя ↓</a>
+          {{- else}}
+          <a href="?sort=name&order=asc">Имя</a>
+          {{- end}}
+        </th>
+        <th class="size-cell">
+          {{- if and (eq .Sort "size") (ne .Order "desc")}}
+          <a href="?sort=size&order=desc">Размер ↑</a>
+          {{- else if and (eq .Sort "size") (ne .Order "asc")}}
+          <a href="?sort=size&order=asc">Размер ↓</a>
+          {{- else}}
+          <a href="?sort=size&order=asc">Размер</a>
+          {{- end}}
+        </th>
+        <th class="time-cell">
+          {{- if and (eq .Sort "time") (ne .Order "desc")}}
+          <a href="?sort=time&order=desc">Изменён ↑</a>
+          {{- else if and (eq .Sort "time") (ne .Order "asc")}}
+          <a href="?sort=time&order=asc">Изменён ↓</a>
+          {{- else}}
+          <a href="?sort=time&order=asc">Изменён</a>
+          {{- end}}
+        </th>
+      </tr>
+    </thead>
+    <tbody id="listing">
+      {{- if .CanGoUp}}
+      <tr class="up-row">
+        <td class="icon-cell">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </td>
+        <td class="name-cell" colspan="3"><a href="..">На уровень выше</a></td>
+      </tr>
+      {{- end}}
+      {{- range .Items}}
+      {{- if and (ne .Name "lost+found") (ne .Name "lost+found/")}}
+      <tr class="file">
+        <td class="icon-cell">
+          {{- if .IsDir}}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f0a500" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          {{- else if .HasExt ".deb"}}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>
+          </svg>
+          {{- else if .HasExt ".gz" ".xz" ".bz2" ".zst"}}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          {{- else}}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/>
+          </svg>
+          {{- end}}
+        </td>
+        <td class="name-cell"><a href="{{html .URL}}">{{html .Name}}</a></td>
+        <td class="size-cell">{{if .IsDir}}—{{else}}{{.HumanSize}}{{end}}</td>
+        <td class="time-cell"><time datetime="{{.ModTime.UTC.Format "2006-01-02T15:04:05Z"}}">{{.HumanModTime "02.01.2006 15:04"}}</time></td>
+      </tr>
+      {{- end}}
+      {{- end}}
+    </tbody>
+  </table>
+
+  {{- if ne 0 .Limit}}
+  <p class="limit-notice">Показано {{.Limit}} из {{add .NumDirs .NumFiles}} записей. Используйте поиск для фильтрации.</p>
+  {{- end}}
+</main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <span>© {{now | date "2006"}} ru-ros.org</span>
+    <div class="footer__links">
+      <a href="https://gitverse.ru/ru-ros-org" target="_blank" rel="noopener">GitVerse</a>
+      <a href="https://github.com/ru-ros-org" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script nonce="{{$nonce}}">
+  const filterEl = document.getElementById('filter');
+
+  // restore filter from URL
+  const filterParam = new URL(window.location.href).searchParams.get('filter');
+  if (filterParam && filterEl) filterEl.value = filterParam;
+
+  function applyFilter() {
+    const q = (filterEl?.value || '').trim().toLowerCase();
+    document.querySelectorAll('tbody tr.file').forEach(tr => {
+      const name = tr.querySelector('.name-cell')?.textContent?.trim().toLowerCase() || '';
+      tr.style.display = (!q || name.includes(q)) ? '' : 'none';
+    });
+  }
+
+  filterEl?.addEventListener('input', applyFilter);
+  window.addEventListener('load', applyFilter);
+
+  // Localise timestamps
+  document.querySelectorAll('time').forEach(el => {
+    const d = new Date(el.getAttribute('datetime'));
+    if (!isNaN(d)) el.textContent = d.toLocaleString('ru-RU');
+  });
+</script>
+</body>
+</html>

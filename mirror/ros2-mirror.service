@@ -1,0 +1,26 @@
+[Unit]
+Description=ROS 2 mirror synchronisation
+Documentation=https://ru-ros.org/mirror
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ros-mirror
+Group=ros-mirror
+ExecStart=/usr/local/bin/ros-mirror-sync.sh
+StandardOutput=journal
+StandardError=journal
+
+# Resource limits: do not saturate the disk or CPU on the server
+# during sync — we are polite to the upstream too.
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+
+# Security hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/ros-mirror /var/log/ros-mirror
+ProtectHome=yes
